@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  nom          String
+  email        String        @unique
+  telephone    String?
+  motDePasse   String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  reservations Reservation[]
+
+  @@map("users")
+}
+
+model Hotel {
+  id          String   @id @default(cuid())
+  type        String   @default("hotel")
+  nom         String
+  description String
+  region      String
+  etoiles     Int      @default(3)
+  note        Float    @default(7.0)
+  image       String
+  images      String   @default("")
+  videoUrl    String?
+  adresse     String?
+  telephone   String?
+  email       String?
+  latitude    Float?
+  longitude   Float?
+  siteWeb     String?
+  wifi        Boolean  @default(true)
+  piscine     Boolean  @default(false)
+  parking     Boolean  @default(false)
+  restaurant  Boolean  @default(false)
+  petitDej    Boolean  @default(false)
+  animaux     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  rooms       Room[]
+
+  @@map("hotels")
+}
+
+model Room {
+  id            String        @id @default(cuid())
+  hotelId       String
+  hotel         Hotel         @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  type          String
+  description   String?
+  prixParNuit   Float
+  capacite      Int           @default(2)
+  disponibilite Boolean       @default(true)
+  image         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  reservations  Reservation[]
+
+  @@map("rooms")
+}
+
+model Reservation {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+  roomId            String
+  room              Room     @relation(fields: [roomId], references: [id])
+  dateDebut         DateTime
+  dateFin           DateTime
+  prixTotal         Float
+  statut            String   @default("EN_ATTENTE")
+  nbVoyageurs       Int      @default(1)
+  commentaire       String?
+  paiementStatut    String   @default("NON_PAYE")
+  paiementMethode   String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  @@map("reservations")
+}
+
+model Admin {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  motDePasse String
+  nom        String
+  createdAt  DateTime @default(now())
+
+  @@map("admins")
+}
